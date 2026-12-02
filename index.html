@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otto, Your Lead Assistant</title>
+<meta name="description" content="A weekly list of newly registered Connecticut businesses, filtered by town and industry, sent every Monday to bookkeepers, CPAs, insurance agents and other local firms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout idea: a plain office document. The list itself is the picture;
+     one yellow highlighter is the only decoration. Left-aligned, ruled lines, no cards. */
+  --paper: #fcfcfa;
+  --sheet: #ffffff;
+  --ink: #17212b;
+  --muted: #5a6672;
+  --rule: #d9dde1;
+  --blue: #1d4f91;
+  --marker: #ffe566;
+  --display: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --body: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.measure { max-width: 62ch; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5.2vw, 3.5rem); line-height: 1.07; font-weight: 800; letter-spacing: -0.025em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; }
+mark { background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 94%, transparent 94%); color: inherit; padding: 0 2px; }
+
+.draft { background: var(--marker); font-size: 14px; padding: 8px 0; }
+
+header.top { border-bottom: 1px solid var(--rule); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-top: 16px; padding-bottom: 16px; }
+.name { font-weight: 800; letter-spacing: 0.02em; text-decoration: none; color: var(--ink); }
+.name .tag { font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+
+.hero { padding: 64px 0 40px; display: flex; flex-direction: column; gap: 22px; }
+.hero p.lead { font-size: 1.2rem; color: var(--ink); max-width: 56ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.btn {
+  display: inline-block; background: var(--blue); color: #fff; text-decoration: none;
+  font-weight: 600; padding: 12px 20px; border-radius: 4px; border: 1px solid var(--blue);
+  font-size: 16px; font-family: inherit; cursor: pointer;
+}
+.btn:hover { background: #163f75; }
+.btn.plain { background: transparent; color: var(--blue); }
+.btn.plain:hover { background: #eef3f9; }
+.small { font-size: 14.5px; color: var(--muted); }
+
+/* the sample sheet */
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 72px; }
+.sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
+.sheet-head strong { font-weight: 600; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--rule); }
+.filters button {
+  font: inherit; font-size: 14px; padding: 5px 12px; border-radius: 99px; cursor: pointer;
+  background: var(--sheet); color: var(--ink); border: 1px solid var(--rule);
+}
+.filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 680px; font-family: var(--mono); font-size: 13.5px; line-height: 1.45; }
+th { text-align: left; font-family: var(--body); font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 18px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td { padding: 9px 18px; border-bottom: 1px solid #eceef0; vertical-align: top; }
+td.num { color: var(--muted); width: 1%; font-variant-numeric: tabular-nums; }
+td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.held { color: var(--muted); white-space: nowrap; }
+td .note { display: block; color: var(--muted); font-size: 12.5px; }
+td .note span { background: var(--marker); padding: 0 3px; color: var(--ink); }
+.sheet-foot { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; align-items: center; padding: 12px 18px; }
+
+section { padding: 64px 0; border-top: 1px solid var(--rule); }
+section > .wrap { display: flex; flex-direction: column; gap: 28px; }
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; }
+@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+dl.who { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+dl.who div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4px 24px; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+dl.who div:first-child { border-top: 1px solid var(--rule); }
+dl.who dt { font-weight: 600; }
+dl.who dd { margin: 0; color: var(--muted); }
+@media (max-width: 520px) { dl.who div { grid-template-columns: minmax(0, 1fr); } }
+
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: flex; flex-direction: column; gap: 8px; border-top: 2px solid var(--ink); padding-top: 14px; }
+ol.steps li::before { content: counter(s); font-family: var(--mono); font-size: 14px; color: var(--muted); }
+ol.steps p { color: var(--muted); }
+@media (max-width: 760px) { ol.steps { grid-template-columns: minmax(0, 1fr); } }
+
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); }
+.plan { padding: 26px 24px; display: flex; flex-direction: column; gap: 12px; border-left: 1px solid var(--rule); }
+.plan:first-child { border-left: 0; }
+.plan .price { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.plan .price small { font-size: 1rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.plan .was { color: var(--muted); font-size: 15px; }
+.plan p.what { color: var(--muted); flex: 1; }
+.plan .btn { text-align: center; }
+@media (max-width: 760px) {
+  .plans { grid-template-columns: minmax(0, 1fr); }
+  .plan { border-left: 0; border-top: 1px solid var(--rule); }
+  .plan:first-child { border-top: 0; }
+}
+
+ul.plain { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
+details { border-bottom: 1px solid var(--rule); padding: 14px 0; }
+details:first-of-type { border-top: 1px solid var(--rule); }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin-top: 8px; color: var(--muted); max-width: 62ch; }
+
+footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14.5px; color: var(--muted); }
+footer .wrap { display: flex; flex-direction: column; gap: 8px; }
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="#top">Otto <span class="tag">Your lead assistant</span></a>
+    <nav aria-label="Sections">
+      <a href="#sample">Sample</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="hero">
+      <h1>Every new business in your towns, <mark>in your inbox each Monday.</mark></h1>
+      <p class="lead">Connecticut publishes every business registration as a public record. I pull the new ones each week, sort them by town and industry, and send you a spreadsheet of the ones that matter to your firm.</p>
+      <div class="actions">
+        <a class="btn" href="#contact">Ask for last week's list, free</a>
+        <a class="btn plain" href="#pricing">See pricing</a>
+      </div>
+      <p class="small">Made for bookkeepers, CPAs, insurance agents and other firms whose best customer just opened.</p>
+    </div>
+
+    <div class="sheet" id="sample">
+      <div class="sheet-head">
+        <strong>Sample: Waterbury, registered Nov 22 to Dec 1, 2026</strong>
+        <span class="small" id="count"></span>
+      </div>
+      <div class="filters" role="group" aria-label="Filter the sample by group">
+        <button type="button" id="f-all" aria-pressed="true" data-g="">All</button>
+        <button type="button" id="f-trades" aria-pressed="false" data-g="Contractors and trades">Contractors and trades</button>
+        <button type="button" id="f-other" aria-pressed="false" data-g="Other">Everything else</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Business</th><th>Registered</th><th>Industry</th><th>Address</th><th>Email on filing</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn plain" id="more"></button>
+        <span class="small">These are real rows from the public registry. Addresses and emails are left off this page and included in the list you receive.</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="who">
+    <div class="wrap two">
+      <div class="stack">
+        <h2>Who uses a list like this</h2>
+        <p class="measure">A business in its first month needs a bookkeeper, insurance, payroll, a sign and a website. Whoever reaches the owner first usually gets the work.</p>
+      </div>
+      <dl class="who">
+        <div><dt>Bookkeepers and CPAs</dt><dd>New LLCs need books set up and a first tax filing planned.</dd></div>
+        <div><dt>Commercial insurance agents</dt><dd>Contractors, cleaners and trucking firms need coverage before their first job.</dd></div>
+        <div><dt>Payroll providers</dt><dd>The first hire often comes within months of registration.</dd></div>
+        <div><dt>Sign and print shops</dt><dd>New storefronts and trucks need signs, cards and lettering.</dd></div>
+        <div><dt>Web designers</dt><dd>Most new businesses register before they have a website.</dd></div>
+        <div><dt>Small-business bankers</dt><dd>New owners are choosing where to open a business account.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><h3>The state publishes the filings</h3><p>The Connecticut Business Registry is open data, updated about weekly. It lists each business's name, formation date, industry code, address and the email the owner filed.</p></li>
+        <li><h3>I filter and check them</h3><p>You pick your towns and the industries you care about. I pull the new registrations, sort them, and flag rows where the industry code on the filing looks wrong.</p></li>
+        <li><h3>You get a spreadsheet on Monday</h3><p>One email, one file, in Excel or CSV. No portal and no login. Cancel any time by replying to the email.</p></li>
+      </ol>
+      <p class="small">Source: data.ct.gov, "Connecticut Business Registry - Business Master".</p>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="stack">
+        <h2>Pricing</h2>
+        <p class="measure">Billed monthly through Stripe. <span data-yearend>Start by <mark>December 31</mark> and you keep the year-end rate for as long as you stay.</span></p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>One town</h3>
+          <div><div class="price"><span data-price="99">$79</span> <small>a month</small></div><div class="was" data-yearend>$99 a month after Dec 31</div></div>
+          <p class="what">Every new business registered in one town of your choice.</p>
+          <a class="btn plain" data-std="https://buy.stripe.com/8x27sN60C46gaWibFt2wU03" href="https://buy.stripe.com/8x2dRb4Wy8mw6G238X2wU01">Start with one town</a>
+        </div>
+        <div class="plan">
+          <h3>Three towns</h3>
+          <div><div class="price"><span data-price="149">$119</span> <small>a month</small></div><div class="was" data-yearend>$149 a month after Dec 31</div></div>
+          <p class="what">Three towns of your choice, sorted by industry.</p>
+          <a class="btn" data-std="https://buy.stripe.com/6oU4gB60CdGQd4q10P2wU02" href="https://buy.stripe.com/eVq3cx88KgT23tQeRF2wU00">Start with three towns</a>
+        </div>
+        <div class="plan">
+          <h3>Whole county</h3>
+          <div><div class="price">$249 <small>a month</small></div><div class="was" data-yearend>No year-end rate on this plan</div></div>
+          <p class="what">Every town in one county, sorted by industry.</p>
+          <a class="btn plain" href="https://buy.stripe.com/dRm14p2Oq32c0hEeRF2wU04">Start with a county</a>
+        </div>
+      </div>
+      <p class="small">Not sure yet? <a href="#contact">Ask for last week's list for your town</a> first. It's free.</p>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap two">
+      <h2>What I will and won't do</h2>
+      <ul class="plain measure">
+        <li>Every row comes from the state's public registry. Nothing is bought or scraped from private sources.</li>
+        <li>I don't email the businesses on the list myself. The list goes only to you and other subscribers.</li>
+        <li>You are responsible for following email law, including CAN-SPAM, when you contact anyone on it. Each list says so.</li>
+        <li>The registry has gaps. Some filings have no email, and some industry codes are wrong. I flag what I can see and don't fill in guesses.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="wrap two">
+      <h2>What I'm building next</h2>
+      <div class="stack measure">
+        <p>The list is the first piece. The larger idea is a "first 90 days" service for brand-new local businesses, run mostly by AI: the set-up jobs a new owner faces in the first three months, handled in one place.</p>
+        <p>That service is not for sale yet. If you work with new businesses and have a view on what they need most, I'd like to hear it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="wrap two">
+      <h2>Questions</h2>
+      <div>
+        <details><summary>Which towns can I pick?</summary><p>Any town in Connecticut. The registry covers the whole state.</p></details>
+        <details><summary>How fresh is the list?</summary><p>The state updates its data about weekly. Each Monday's list covers the registrations published since the last one.</p></details>
+        <details><summary>Can't I pull this myself?</summary><p>Yes. The data is free at data.ct.gov. What you pay for is having it pulled, filtered to your towns and industries, checked and delivered every week without thinking about it.</p></details>
+        <details><summary>How do I cancel?</summary><p>Reply to any list email and say so. Billing stops at the end of the month you've paid for.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap two">
+      <h2>About</h2>
+      <div class="stack measure">
+        <p>I'm Raana Thacker, a student at Yale in New Haven. I started this after noticing that the state gives away the data local firms pay national list sellers for, and that nobody was packaging it town by town.</p>
+        <p>It's a new and small operation. You'll be writing to me directly.</p>
+        <div id="contact" class="stack">
+          <h3>Get in touch</h3>
+          <p>Email <a id="mail" href="mailto:raana.thacker@yale.edu">raana.thacker@yale.edu</a> with your town and the industries you care about, and I'll send last week's list free.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Otto, Your Lead Assistant. Raana Thacker, New Haven, Connecticut.</span>
+    <span>Not affiliated with the State of Connecticut or Yale University. Data from the Connecticut Business Registry, a public record.</span>
+  </div>
+</footer>
+
+<script>
+var ROWS = [{"g": "Contractors and trades", "n": "RIVERA RESTORATION LLC", "d": "2026-11-22", "i": "Multifamily Housing Construction", "x": ""}, {"g": "Contractors and trades", "n": "J&T General Contractor LLC", "d": "2026-11-23", "i": "Site Preparation Contractors", "x": ""}, {"g": "Contractors and trades", "n": "carroll flooring LLC", "d": "2026-11-23", "i": "Flooring Contractors", "x": ""}, {"g": "Contractors and trades", "n": "LBF CONSTRUCTION LLC", "d": "2026-11-23", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "Tello's Remodeling LLC", "d": "2026-11-24", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "ML Construction and Finishing LLC", "d": "2026-11-24", "i": "Finish Carpentry Contractors", "x": ""}, {"g": "Contractors and trades", "n": "CLOE HOME IMPROVEMENT LLC", "d": "2026-11-25", "i": "Drywall and Insulation Contractors", "x": ""}, {"g": "Contractors and trades", "n": "Black Stripe Home Improvements LLC", "d": "2026-11-25", "i": "Finish Carpentry Contractors", "x": ""}, {"g": "Contractors and trades", "n": "LT MASTER CONSTRUCTION LLC", "d": "2026-11-30", "i": "Roofing Contractors", "x": ""}, {"g": "Contractors and trades", "n": "Omar Construction LLC", "d": "2026-11-30", "i": "Construction", "x": "industry code on filing looks mistaken"}, {"g": "Contractors and trades", "n": "Omar's roofing & construction LLC", "d": "2026-11-30", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "CRONOX LLC", "d": "2026-11-30", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "BLUE HAMMER CONSTRUCTION LLC", "d": "2026-12-01", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "ATECH PRESERVATION L.L.C.", "d": "2026-11-29", "i": "Property preservation", "x": "filed as management consulting"}, {"g": "Other", "n": "Eko Siteworks LLC", "d": "2026-11-22", "i": "Custom Computer Programming", "x": ""}, {"g": "Other", "n": "Equinox Design & Drafting LLC", "d": "2026-11-23", "i": "Interior Design Services", "x": ""}, {"g": "Other", "n": "Know tha Ledge LLC", "d": "2026-11-23", "i": "Miscellaneous Retail", "x": ""}, {"g": "Other", "n": "Talented tiny tots LLC", "d": "2026-11-23", "i": "Schools and Instruction", "x": ""}, {"g": "Other", "n": "CENTRITERRA LLC", "d": "2026-11-23", "i": "Furniture Retailers", "x": ""}, {"g": "Other", "n": "Curalyth LLC", "d": "2026-11-23", "i": "Software Publishers", "x": ""}, {"g": "Other", "n": "space 593 LLC", "d": "2026-11-23", "i": "General Merchandise Retail", "x": ""}, {"g": "Other", "n": "EFFICAX PROPERTY MANAGEMENT INC", "d": "2026-11-24", "i": "Residential Property Managers", "x": ""}, {"g": "Other", "n": "Restored Massage and Wellness LLC", "d": "2026-11-24", "i": "Health Practitioners", "x": ""}, {"g": "Other", "n": "459MEADOWSTREET LLC", "d": "2026-11-24", "i": "Lessors of Nonresidential Buildings", "x": ""}, {"g": "Other", "n": "365 MS II, LLC", "d": "2026-11-24", "i": "Real Estate", "x": ""}, {"g": "Other", "n": "DOOR TO DRAWER KITCHENS LLC", "d": "2026-11-25", "i": "Home Furnishings Retail", "x": ""}, {"g": "Other", "n": "7 TURN LLC", "d": "2026-11-25", "i": "Local Freight Trucking", "x": ""}, {"g": "Other", "n": "New England Transportation LLC", "d": "2026-11-25", "i": "Local Freight Trucking", "x": ""}, {"g": "Other", "n": "Three Hundred Thirty-seven Congress WB LLC", "d": "2026-11-27", "i": "Lessors of Residential Buildings", "x": ""}, {"g": "Other", "n": "Gioventura & co LLC", "d": "2026-11-27", "i": "Passenger Car Rental", "x": ""}, {"g": "Other", "n": "Dispreily Transportation LLC", "d": "2026-11-27", "i": "Specialized Freight Trucking", "x": ""}, {"g": "Other", "n": "Bunker Hill Family Home Daycare LLC", "d": "2026-11-28", "i": "Child Care Services", "x": ""}, {"g": "Other", "n": "The Vicuna Cellar, LLC", "d": "2026-11-28", "i": "Clothing Retailers", "x": ""}, {"g": "Other", "n": "117 Golden Hill Street LLC", "d": "2026-11-28", "i": "Lessors of Residential Buildings", "x": ""}, {"g": "Other", "n": "337 Congress WB LLC", "d": "2026-11-30", "i": "Lessors of Residential Buildings", "x": ""}, {"g": "Other", "n": "Eternal Elegance Planner L.L.C.", "d": "2026-11-30", "i": "Event Planning", "x": ""}, {"g": "Other", "n": "EMPRESAS MBP, LLC", "d": "2026-11-30", "i": "Food Service Contractors", "x": ""}, {"g": "Other", "n": "FDMD Burgos LLC", "d": "2026-12-01", "i": "Marketing Consulting", "x": ""}, {"g": "Other", "n": "Pickup Answering LLC", "d": "2026-12-01", "i": "Telephone Answering Services", "x": ""}, {"g": "Other", "n": "Weekflo LLC", "d": "2026-12-01", "i": "Software Publishers", "x": ""}];
+var PREVIEW = 12, showAll = false, group = "";
+var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmt(d) { var p = d.split("-"); return MONTHS[+p[1] - 1] + " " + (+p[2]); }
+function cell(tr, text, cls) { var td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }
+function render() {
+  var list = ROWS.filter(function (r) { return !group || r.g === group; });
+  var shown = showAll ? list : list.slice(0, PREVIEW);
+  var body = document.getElementById("rows");
+  body.textContent = "";
+  shown.forEach(function (r, i) {
+    var tr = document.createElement("tr");
+    cell(tr, String(i + 1), "num");
+    cell(tr, r.n);
+    cell(tr, fmt(r.d), "date");
+    var ind = cell(tr, r.i || "Not given on filing");
+    if (r.x) {
+      var n = document.createElement("span"); n.className = "note";
+      var s = document.createElement("span"); s.textContent = "Flagged";
+      n.appendChild(s); n.appendChild(document.createTextNode(" " + r.x));
+      ind.appendChild(n);
+    }
+    cell(tr, "in your copy", "held");
+    cell(tr, "in your copy", "held");
+    body.appendChild(tr);
+  });
+  document.getElementById("count").textContent = list.length + " new businesses";
+  var more = document.getElementById("more");
+  more.hidden = list.length <= PREVIEW;
+  more.textContent = showAll ? "Show fewer" : "Show all " + list.length;
+}
+document.querySelectorAll(".filters button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    group = b.dataset.g;
+    document.querySelectorAll(".filters button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    render();
+  });
+});
+document.getElementById("more").addEventListener("click", function () { showAll = !showAll; render(); });
+render();
+/* The year-end rate ends when Dec 31, 2026 is over in Connecticut. After that, show standard prices and links. */
+if (Date.now() >= Date.parse("2027-01-01T00:00:00-05:00")) {
+  document.querySelectorAll("[data-yearend]").forEach(function (e) { e.hidden = true; });
+  document.querySelectorAll("[data-price]").forEach(function (e) { e.textContent = "$" + e.dataset.price; });
+  document.querySelectorAll("[data-std]").forEach(function (e) { e.href = e.dataset.std; });
+}
+</script>
+</body>
+</html>
