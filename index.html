@@ -3,173 +3,262 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Otto, Your Lead Assistant</title>
-<meta name="description" content="A weekly list of newly registered Connecticut businesses, filtered by town and industry, sent every Monday to bookkeepers, CPAs, insurance agents and other local firms.">
+<title>Bellamere</title>
+<meta name="description" content="Every newly registered business in your Connecticut towns, in your inbox each Monday. From Bellamere, an AI-run back office for new small businesses.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304131f'/%3E%3Cg fill='none' stroke='%2357e0c8' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='10' opacity='.45'/%3E%3Ccircle cx='16' cy='16' r='5.5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2' fill='%2357e0c8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root {
-  /* Layout idea: a plain office document. The list itself is the picture;
-     one yellow highlighter is the only decoration. Left-aligned, ruled lines, no cards. */
-  --paper: #fcfcfa;
-  --sheet: #ffffff;
-  --ink: #17212b;
-  --muted: #5a6672;
-  --rule: #d9dde1;
-  --blue: #1d4f91;
-  --marker: #ffe566;
-  --display: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --body: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-  color-scheme: light;
+  /* Layout idea: deep water. One dark world; a sonar scope in the hero finds new
+     businesses as they surface, and every panel below is a pane of the same instrument.
+     Aqua marks a signal, coral marks a flag, white is for the one thing to press. */
+  --abyss: #04131f;
+  --deep: #071d2d;
+  --pane: #0b2638;
+  --pane-2: #0f3046;
+  --edge: rgba(190, 230, 240, .12);
+  --foam: #eaf5f3;
+  --mist: #9fb9c4;
+  --dim: #6f8b97;
+  --aqua: #57e0c8;
+  --coral: #ff9478;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: var(--abyss); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--body);
-  font-size: 17px;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+body { margin: 0; background: var(--abyss); color: var(--foam); font-family: var(--sans); font-size: 16.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+::selection { background: var(--aqua); color: var(--abyss); }
+a { color: var(--aqua); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--aqua); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.015em; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(3rem, 7.2vw, 6rem); }
+h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+h1 em, h2 em { color: var(--aqua); }
+h3 { font-size: 1.1rem; font-weight: 500; letter-spacing: -0.01em; }
+.tag { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aqua); }
+.mist { color: var(--mist); }
+.small { font-size: 14px; color: var(--dim); }
+
+.draft { background: var(--pane); font-size: 13.5px; padding: 8px 0; color: var(--mist); position: relative; z-index: 3; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 500 15.5px/1.2 var(--sans); padding: 14px 22px; border-radius: 99px; background: var(--foam); color: var(--abyss); border: 1px solid var(--foam); cursor: pointer; transition: transform .15s, background-color .15s, border-color .15s; white-space: nowrap; }
+.btn:hover { background: #fff; transform: translateY(-1px); text-decoration: none; }
+.btn.ghost { background: transparent; color: var(--foam); border-color: var(--edge); }
+.btn.ghost:hover { border-color: var(--foam); background: transparent; }
+.btn.aqua { background: var(--aqua); border-color: var(--aqua); }
+.btn.aqua:hover { background: #7bead6; }
+
+/* header */
+header { position: relative; z-index: 3; }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 22px; padding-bottom: 22px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--foam); font-family: var(--serif); font-size: 1.75rem; letter-spacing: -0.01em; line-height: 1; }
+.brand:hover { text-decoration: none; }
+.brand svg { width: 28px; height: 28px; }
+nav { display: flex; align-items: center; gap: 28px; font-size: 14.5px; }
+nav a:not(.btn) { color: var(--mist); }
+nav a:not(.btn):hover { color: var(--foam); text-decoration: none; }
+nav .btn { padding: 9px 16px; font-size: 14px; }
+@media (max-width: 760px) { nav a.hide { display: none; } }
+
+/* hero */
+.sea { position: relative; }
+.sea::before { content: ""; position: absolute; inset: -140px 0 0 0; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 78% 38%, rgba(87, 224, 200, .16), transparent 70%),
+    radial-gradient(50% 50% at 10% 0%, rgba(40, 110, 170, .28), transparent 70%); }
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px; align-items: center; padding-top: 56px; padding-bottom: 88px; }
+.hero .copy { display: flex; flex-direction: column; gap: 26px; align-items: flex-start; }
+.pill { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mist); border: 1px solid var(--edge); border-radius: 99px; padding: 6px 13px; }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--aqua); display: block; box-shadow: 0 0 0 4px rgba(87, 224, 200, .18); }
+.hero p.lead { font-size: 1.18rem; color: var(--mist); max-width: 46ch; }
+.hero p.lead strong { color: var(--foam); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.scope { position: relative; aspect-ratio: 1; width: 100%; max-width: 540px; justify-self: end; }
+.scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.blip { position: absolute; transform: translate(14px, -50%); font-family: var(--mono); font-size: 11.5px; line-height: 1.35; color: var(--foam); background: rgba(7, 29, 45, .78); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px; white-space: nowrap; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.blip span { display: block; color: var(--dim); }
+.scope-cap { position: absolute; left: 0; right: 0; bottom: -30px; text-align: center; font-family: var(--mono); font-size: 11.5px; color: var(--dim); letter-spacing: 0.04em; }
+@media (max-width: 940px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 32px; gap: 48px; }
+  .scope { justify-self: center; max-width: 440px; }
+  .blip.b1 { transform: translate(calc(-100% - 14px), -50%); }
 }
-a { color: var(--blue); text-underline-offset: 3px; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-.measure { max-width: 62ch; }
-h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2.1rem, 5.2vw, 3.5rem); line-height: 1.07; font-weight: 800; letter-spacing: -0.025em; }
-h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; font-weight: 800; letter-spacing: -0.015em; }
-h3 { font-size: 1.05rem; font-weight: 600; }
-p { margin: 0; }
-mark { background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 94%, transparent 94%); color: inherit; padding: 0 2px; }
+@media (max-width: 480px) { .blip.b3 { display: none; } .blip { font-size: 10.5px; } }
 
-.draft { background: var(--marker); font-size: 14px; padding: 8px 0; }
+/* panes */
+.pane { background: linear-gradient(180deg, var(--pane), var(--deep)); border: 1px solid var(--edge); border-radius: 20px; }
+section { padding: 96px 0 0; position: relative; }
+.head { display: flex; flex-direction: column; gap: 16px; margin-bottom: 44px; max-width: 760px; }
+.head p:not(.tag) { color: var(--mist); font-size: 1.1rem; max-width: 52ch; }
+@media (max-width: 760px) { section { padding-top: 72px; } .head { margin-bottom: 32px; } }
 
-header.top { border-bottom: 1px solid var(--rule); }
-header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-top: 16px; padding-bottom: 16px; }
-.name { font-weight: 800; letter-spacing: 0.02em; text-decoration: none; color: var(--ink); }
-.name .tag { font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; }
-nav a { color: var(--ink); text-decoration: none; }
-nav a:hover { text-decoration: underline; }
-
-.hero { padding: 64px 0 40px; display: flex; flex-direction: column; gap: 22px; }
-.hero p.lead { font-size: 1.2rem; color: var(--ink); max-width: 56ch; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
-.btn {
-  display: inline-block; background: var(--blue); color: #fff; text-decoration: none;
-  font-weight: 600; padding: 12px 20px; border-radius: 4px; border: 1px solid var(--blue);
-  font-size: 16px; font-family: inherit; cursor: pointer;
-}
-.btn:hover { background: #163f75; }
-.btn.plain { background: transparent; color: var(--blue); }
-.btn.plain:hover { background: #eef3f9; }
-.small { font-size: 14.5px; color: var(--muted); }
-
-/* the sample sheet */
-.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 72px; }
-.sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
-.sheet-head strong { font-weight: 600; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--rule); }
-.filters button {
-  font: inherit; font-size: 14px; padding: 5px 12px; border-radius: 99px; cursor: pointer;
-  background: var(--sheet); color: var(--ink); border: 1px solid var(--rule);
-}
-.filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* sample */
+.sheet { overflow: hidden; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8); }
+.sheet-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 18px 22px; border-bottom: 1px solid var(--edge); }
+.sheet-head strong { font-weight: 500; }
+.sheet-head .small { margin-left: 10px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { font: 14px var(--sans); padding: 6px 13px; border-radius: 99px; cursor: pointer; background: transparent; color: var(--mist); border: 1px solid var(--edge); }
+.filters button:hover { color: var(--foam); border-color: var(--mist); }
+.filters button[aria-pressed="true"] { background: var(--aqua); color: var(--abyss); border-color: var(--aqua); font-weight: 500; }
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; min-width: 680px; font-family: var(--mono); font-size: 13.5px; line-height: 1.45; }
-th { text-align: left; font-family: var(--body); font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 18px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
-td { padding: 9px 18px; border-bottom: 1px solid #eceef0; vertical-align: top; }
-td.num { color: var(--muted); width: 1%; font-variant-numeric: tabular-nums; }
-td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
-td.held { color: var(--muted); white-space: nowrap; }
-td .note { display: block; color: var(--muted); font-size: 12.5px; }
-td .note span { background: var(--marker); padding: 0 3px; color: var(--ink); }
-.sheet-foot { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; align-items: center; padding: 12px 18px; }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+th { text-align: left; font-family: var(--mono); font-weight: 400; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); padding: 12px 22px; white-space: nowrap; }
+td { padding: 11px 22px; border-top: 1px solid rgba(190, 230, 240, .07); vertical-align: top; }
+tbody tr:hover td { background: rgba(87, 224, 200, .05); }
+td:nth-child(2) { font-weight: 500; min-width: 210px; }
+td.num, td.date, td.held { font-family: var(--mono); font-size: 12.5px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.date { color: var(--mist); }
+td.num { width: 1%; }
+td:nth-child(4) { color: var(--mist); }
+td .note { display: block; font-size: 12.5px; color: var(--dim); }
+td .note span { color: var(--coral); font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.sheet-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; align-items: center; padding: 14px 22px; border-top: 1px solid var(--edge); }
+.sheet-foot button { font: 500 14px var(--sans); background: none; border: 0; padding: 4px 0; color: var(--aqua); cursor: pointer; }
+.sheet-foot button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-section { padding: 64px 0; border-top: 1px solid var(--rule); }
-section > .wrap { display: flex; flex-direction: column; gap: 28px; }
-.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 56px; }
-@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
-.stack { display: flex; flex-direction: column; gap: 16px; }
+/* bento */
+.bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.tile { padding: 28px; display: flex; flex-direction: column; gap: 22px; min-height: 320px; overflow: hidden; }
+.tile .words { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.tile .words p { color: var(--mist); max-width: 44ch; }
+.tile h3 { font-family: var(--serif); font-size: 1.7rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.1; }
+.t-chart { grid-column: span 4; }
+.t-towns { grid-column: span 2; }
+.t-flag { grid-column: span 3; }
+.t-mail { grid-column: span 3; }
+@media (max-width: 900px) { .bento { grid-template-columns: minmax(0, 1fr); } .tile { grid-column: auto !important; min-height: 0; } }
+.chart { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; align-items: end; height: 150px; }
+.chart div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; font-family: var(--mono); font-size: 11.5px; color: var(--mist); }
+.chart i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--aqua), rgba(87, 224, 200, .18)); min-height: 3px; }
+.chart-x { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--dim); text-align: center; margin-top: -12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { font-size: 14px; padding: 6px 13px; border-radius: 99px; border: 1px solid var(--edge); color: var(--dim); }
+.chips span.on { background: rgba(87, 224, 200, .14); border-color: var(--aqua); color: var(--aqua); }
+.rows3 { display: flex; flex-direction: column; gap: 8px; }
+.r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 14px; border-radius: 12px; background: rgba(190, 230, 240, .05); font-size: 14px; }
+.r b { font-weight: 500; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r small { color: var(--dim); font-size: 12.5px; }
+.r em { font-style: normal; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mist); }
+.r.flag { background: rgba(255, 148, 120, .1); box-shadow: inset 0 0 0 1px rgba(255, 148, 120, .4); }
+.r.flag em { color: var(--coral); }
+.mail { display: flex; flex-direction: column; gap: 14px; }
+.mail .from { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 14px; }
+.mail .from svg { width: 40px; height: 40px; }
+.mail .from b { font-weight: 500; display: block; }
+.mail .from small { color: var(--dim); font-size: 12.5px; }
+.file { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12.5px; padding: 10px 14px; border-radius: 12px; background: rgba(190, 230, 240, .05); border: 1px solid var(--edge); }
+.file i { width: 22px; height: 26px; border-radius: 4px; background: var(--aqua); display: block; position: relative; }
+.file i::after { content: ""; position: absolute; left: 5px; right: 5px; top: 8px; height: 2px; background: var(--abyss); box-shadow: 0 5px 0 var(--abyss), 0 10px 0 var(--abyss); }
 
-dl.who { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-dl.who div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 4px 24px; padding: 13px 0; border-bottom: 1px solid var(--rule); }
-dl.who div:first-child { border-top: 1px solid var(--rule); }
-dl.who dt { font-weight: 600; }
-dl.who dd { margin: 0; color: var(--muted); }
-@media (max-width: 520px) { dl.who div { grid-template-columns: minmax(0, 1fr); } }
+/* steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.steps li { counter-increment: s; padding: 28px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+.steps li::before { content: "0" counter(s); font-family: var(--serif); font-style: italic; font-size: 3.4rem; line-height: 1; color: var(--aqua); margin-bottom: 18px; }
+.steps p { color: var(--mist); }
+@media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } }
 
-ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; counter-reset: s; }
-ol.steps li { counter-increment: s; display: flex; flex-direction: column; gap: 8px; border-top: 2px solid var(--ink); padding-top: 14px; }
-ol.steps li::before { content: counter(s); font-family: var(--mono); font-size: 14px; color: var(--muted); }
-ol.steps p { color: var(--muted); }
-@media (max-width: 760px) { ol.steps { grid-template-columns: minmax(0, 1fr); } }
+/* pricing */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.plan { padding: 32px 28px; display: flex; flex-direction: column; gap: 22px; }
+.plan.pick { background: linear-gradient(180deg, #123b50, var(--pane)); border-color: var(--aqua); box-shadow: 0 0 60px -20px rgba(87, 224, 200, .45); }
+.plan .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 26px; }
+.badge { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; background: var(--aqua); color: var(--abyss); }
+.price { font-family: var(--serif); font-size: 4.4rem; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.price small { font-family: var(--sans); font-size: 1rem; color: var(--dim); }
+.plan .was { color: var(--dim); font-size: 14px; margin-top: 8px; min-height: 22px; }
+.plan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.plan li { padding-left: 26px; position: relative; color: var(--mist); }
+.plan li::before { content: ""; position: absolute; left: 3px; top: 5px; width: 6px; height: 11px; border: solid var(--aqua); border-width: 0 2px 2px 0; transform: rotate(42deg); }
+.plan .btn { width: 100%; }
+@media (max-width: 900px) { .plans { grid-template-columns: minmax(0, 1fr); } }
 
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); }
-.plan { padding: 26px 24px; display: flex; flex-direction: column; gap: 12px; border-left: 1px solid var(--rule); }
-.plan:first-child { border-left: 0; }
-.plan .price { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.plan .price small { font-size: 1rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
-.plan .was { color: var(--muted); font-size: 15px; }
-.plan p.what { color: var(--muted); flex: 1; }
-.plan .btn { text-align: center; }
-@media (max-width: 760px) {
-  .plans { grid-template-columns: minmax(0, 1fr); }
-  .plan { border-left: 0; border-top: 1px solid var(--rule); }
-  .plan:first-child { border-top: 0; }
-}
+/* faq */
+.faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px 64px; }
+.faq .head { margin: 0; }
+details { border-top: 1px solid var(--edge); }
+details:last-of-type { border-bottom: 1px solid var(--edge); }
+summary { font-weight: 500; font-size: 1.05rem; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--mono); color: var(--aqua); font-size: 1.2rem; line-height: 1; }
+details[open] summary::after { content: "\2212"; }
+details p { color: var(--mist); padding: 0 0 22px; max-width: 60ch; }
+@media (max-width: 900px) { .faq { grid-template-columns: minmax(0, 1fr); } }
 
-ul.plain { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
-details { border-bottom: 1px solid var(--rule); padding: 14px 0; }
-details:first-of-type { border-top: 1px solid var(--rule); }
-summary { font-weight: 600; cursor: pointer; }
-details p { margin-top: 8px; color: var(--muted); max-width: 62ch; }
+/* closing */
+.closing .pane { padding: 72px 48px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; position: relative; overflow: hidden; }
+.closing .pane::before { content: ""; position: absolute; left: 50%; bottom: -420px; width: 900px; height: 900px; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: repeating-radial-gradient(circle, transparent 0 58px, rgba(87, 224, 200, .16) 58px 59px); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 68%); mask-image: radial-gradient(circle, #000 20%, transparent 68%); }
+.closing .pane > * { position: relative; }
+.closing p { color: var(--mist); font-size: 1.1rem; max-width: 50ch; }
+.closing a.mail { color: var(--foam); text-decoration: underline; text-underline-offset: 3px; word-break: break-word; }
+.closing .about { font-size: 15px; color: var(--dim); max-width: 62ch; margin-top: 10px; }
+@media (max-width: 600px) { .closing .pane { padding: 48px 22px; } }
 
-footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14.5px; color: var(--muted); }
-footer .wrap { display: flex; flex-direction: column; gap: 8px; }
+footer { padding: 56px 0 48px; font-size: 14px; color: var(--dim); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: space-between; align-items: center; }
+footer .brand { font-size: 1.4rem; }
+footer .brand svg { width: 22px; height: 22px; }
+footer .legal { max-width: 70ch; }
 </style>
 </head>
 <body>
 
-
-<header class="top">
-  <div class="wrap">
-    <a class="name" href="#top">Otto <span class="tag">Your lead assistant</span></a>
-    <nav aria-label="Sections">
-      <a href="#sample">Sample</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#about">About</a>
-    </nav>
-  </div>
-</header>
-
-<main id="top">
-  <div class="wrap">
-    <div class="hero">
-      <h1>Every new business in your towns, <mark>in your inbox each Monday.</mark></h1>
-      <p class="lead">Connecticut publishes every business registration as a public record. I pull the new ones each week, sort them by town and industry, and send you a spreadsheet of the ones that matter to your firm.</p>
-      <div class="actions">
-        <a class="btn" href="#contact">Ask for last week's list, free</a>
-        <a class="btn plain" href="#pricing">See pricing</a>
-      </div>
-      <p class="small">Made for bookkeepers, CPAs, insurance agents and other firms whose best customer just opened.</p>
+<div class="sea" id="top">
+  <header>
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Bellamere, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#57e0c8" stroke-width="1.6"><circle cx="16" cy="16" r="14" opacity=".3"/><circle cx="16" cy="16" r="9" opacity=".6"/><circle cx="16" cy="16" r="4.5"/></g><circle cx="16" cy="16" r="1.8" fill="#57e0c8"/></svg>
+        Bellamere
+      </a>
+      <nav aria-label="Sections">
+        <a class="hide" href="#sample">Sample</a>
+        <a class="hide" href="#how">How it works</a>
+        <a class="hide" href="#pricing">Pricing</a>
+        <a class="btn" href="#contact">Get a free list</a>
+      </nav>
     </div>
+  </header>
 
-    <div class="sheet" id="sample">
-      <div class="sheet-head">
-        <strong>Sample: Waterbury, registered Nov 22 to Dec 1, 2026</strong>
-        <span class="small" id="count"></span>
+  <div class="wrap hero">
+    <div class="copy">
+      <span class="pill"><i></i>Weekly list, all of Connecticut</span>
+      <h1>New businesses surface every week. <em>See them first.</em></h1>
+      <p class="lead">Bellamere sends bookkeepers, CPAs and insurance agents <strong>every newly registered business in their towns</strong>, as one spreadsheet each Monday. From <span data-price="99">$79</span> a month.</p>
+      <div class="actions">
+        <a class="btn" href="#contact">Get last week's list free</a>
+        <a class="btn ghost" href="#sample">See a real sample</a>
       </div>
-      <div class="filters" role="group" aria-label="Filter the sample by group">
-        <button type="button" id="f-all" aria-pressed="true" data-g="">All</button>
-        <button type="button" id="f-trades" aria-pressed="false" data-g="Contractors and trades">Contractors and trades</button>
-        <button type="button" id="f-other" aria-pressed="false" data-g="Other">Everything else</button>
+    </div>
+    <div class="scope" role="img" aria-label="Animated sonar scope. Each dot is a business from the Waterbury sample list, such as Rivera Restoration LLC, registered November 22.">
+      <canvas id="sonar"></canvas>
+      <div class="blip b1" style="left:68%;top:27%">RIVERA RESTORATION LLC<span>Nov 22 · construction</span></div>
+      <div class="blip b2" style="left:24%;top:60%">7 TURN LLC<span>Nov 25 · freight trucking</span></div>
+      <div class="blip b3" style="left:56%;top:79%">Weekflo LLC<span>Dec 1 · software</span></div>
+      <div class="scope-cap">Each dot is a real filing from the Waterbury sample</div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap" id="sample">
+    <div class="pane sheet">
+      <div class="sheet-head">
+        <div><strong>Sample list: Waterbury, Nov 22 to Dec 1, 2026</strong><span class="small" id="count"></span></div>
+        <div class="filters" role="group" aria-label="Filter the sample by group">
+          <button type="button" id="f-all" aria-pressed="true" data-g="">All</button>
+          <button type="button" id="f-trades" aria-pressed="false" data-g="Contractors and trades">Trades</button>
+          <button type="button" id="f-other" aria-pressed="false" data-g="Other">Everything else</button>
+        </div>
       </div>
       <div class="scroll">
         <table>
@@ -178,115 +267,121 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
         </table>
       </div>
       <div class="sheet-foot">
-        <button type="button" class="btn plain" id="more"></button>
-        <span class="small">These are real rows from the public registry. Addresses and emails are left off this page and included in the list you receive.</span>
+        <button type="button" id="more"></button>
+        <span class="small">Real rows from the public registry. Addresses and emails are in the list you receive.</span>
       </div>
     </div>
   </div>
 
-  <section id="who">
-    <div class="wrap two">
-      <div class="stack">
-        <h2>Who uses a list like this</h2>
-        <p class="measure">A business in its first month needs a bookkeeper, insurance, payroll, a sign and a website. Whoever reaches the owner first usually gets the work.</p>
+  <section id="features">
+    <div class="wrap">
+      <div class="head">
+        <p class="tag">What you get</p>
+        <h2>The owners who just opened, <em>before anyone else calls.</em></h2>
+        <p>A business in its first month needs a bookkeeper, insurance and payroll. Whoever reaches the owner first usually gets the work.</p>
       </div>
-      <dl class="who">
-        <div><dt>Bookkeepers and CPAs</dt><dd>New LLCs need books set up and a first tax filing planned.</dd></div>
-        <div><dt>Commercial insurance agents</dt><dd>Contractors, cleaners and trucking firms need coverage before their first job.</dd></div>
-        <div><dt>Payroll providers</dt><dd>The first hire often comes within months of registration.</dd></div>
-        <div><dt>Sign and print shops</dt><dd>New storefronts and trucks need signs, cards and lettering.</dd></div>
-        <div><dt>Web designers</dt><dd>Most new businesses register before they have a website.</dd></div>
-        <div><dt>Small-business bankers</dt><dd>New owners are choosing where to open a business account.</dd></div>
-      </dl>
+      <div class="bento">
+        <div class="pane tile t-chart">
+          <div>
+            <div class="chart" id="chart" role="img" aria-label="Bar chart of new Waterbury registrations per day, November 22 to December 1, 2026"></div>
+          </div>
+          <div class="chart-x" id="chart-x" aria-hidden="true"></div>
+          <div class="words"><h3><span id="total">40</span> new businesses in one town in ten days</h3><p>Waterbury filings per day, Nov 22 to Dec 1, from the sample above. Every one is an owner making first-month decisions.</p></div>
+        </div>
+        <div class="pane tile t-towns">
+          <div class="chips" aria-hidden="true"><span class="on">Waterbury</span><span>Hartford</span><span class="on">Naugatuck</span><span>Danbury</span><span>New Haven</span><span class="on">Wolcott</span><span>Meriden</span><span>Bristol</span><span>Stamford</span></div>
+          <div class="words"><h3>Only your towns</h3><p>One town, three, or a whole county. Any of Connecticut's 169.</p></div>
+        </div>
+        <div class="pane tile t-flag">
+          <div class="rows3" aria-hidden="true">
+            <div class="r"><div><b>LT MASTER CONSTRUCTION LLC</b><small>Registered Nov 30</small></div><em>Roofing</em></div>
+            <div class="r flag"><div><b>ATECH PRESERVATION L.L.C.</b><small>Filed as management consulting</small></div><em>Flagged</em></div>
+            <div class="r"><div><b>New England Transportation LLC</b><small>Registered Nov 25</small></div><em>Trucking</em></div>
+          </div>
+          <div class="words"><h3>Sorted, with the odd ones flagged</h3><p>Grouped by industry. When the code on a filing looks wrong, the row says so.</p></div>
+        </div>
+        <div class="pane tile t-mail">
+          <div class="mail" aria-hidden="true">
+            <div class="from"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="16" fill="#0f3046"/><g fill="none" stroke="#57e0c8" stroke-width="1.6"><circle cx="16" cy="16" r="9" opacity=".5"/><circle cx="16" cy="16" r="4.5"/></g><circle cx="16" cy="16" r="1.8" fill="#57e0c8"/></svg><div><b>Bellamere</b><small>Your Waterbury list for this week</small></div><small>Mon</small></div>
+            <span class="file"><i></i>Waterbury new businesses.xlsx</span>
+          </div>
+          <div class="words"><h3>One email, one file</h3><p>Excel or CSV every Monday. No portal and no login.</p></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <section id="how">
     <div class="wrap">
-      <h2>How it works</h2>
+      <div class="head">
+        <p class="tag">How it works</p>
+        <h2>From the state's registry <em>to your inbox.</em></h2>
+      </div>
       <ol class="steps">
-        <li><h3>The state publishes the filings</h3><p>The Connecticut Business Registry is open data, updated about weekly. It lists each business's name, formation date, industry code, address and the email the owner filed.</p></li>
-        <li><h3>I filter and check them</h3><p>You pick your towns and the industries you care about. I pull the new registrations, sort them, and flag rows where the industry code on the filing looks wrong.</p></li>
-        <li><h3>You get a spreadsheet on Monday</h3><p>One email, one file, in Excel or CSV. No portal and no login. Cancel any time by replying to the email.</p></li>
+        <li class="pane"><h3>The state publishes the filings</h3><p>The Connecticut Business Registry is open data, updated about weekly.</p></li>
+        <li class="pane"><h3>Bellamere filters and checks them</h3><p>New registrations are pulled, narrowed to your towns and sorted by industry.</p></li>
+        <li class="pane"><h3>You get the list on Monday</h3><p>Open the file and start with the owners who registered last week.</p></li>
       </ol>
-      <p class="small">Source: data.ct.gov, "Connecticut Business Registry - Business Master".</p>
     </div>
   </section>
 
   <section id="pricing">
     <div class="wrap">
-      <div class="stack">
-        <h2>Pricing</h2>
-        <p class="measure">Billed monthly through Stripe. <span data-yearend>Start by <mark>December 31</mark> and you keep the year-end rate for as long as you stay.</span></p>
+      <div class="head">
+        <p class="tag">Pricing</p>
+        <h2>Pick your <em>waters.</em></h2>
+        <p>Billed monthly through Stripe. <span data-yearend>Start by December 31 and keep the year-end rate for as long as you stay.</span></p>
       </div>
       <div class="plans">
-        <div class="plan">
-          <h3>One town</h3>
-          <div><div class="price"><span data-price="99">$79</span> <small>a month</small></div><div class="was" data-yearend>$99 a month after Dec 31</div></div>
-          <p class="what">Every new business registered in one town of your choice.</p>
-          <a class="btn plain" data-std="https://buy.stripe.com/8x27sN60C46gaWibFt2wU03" href="https://buy.stripe.com/8x2dRb4Wy8mw6G238X2wU01">Start with one town</a>
+        <div class="pane plan">
+          <div class="top"><h3>One town</h3></div>
+          <div><div class="price"><span data-price="99">$79</span> <small>/ month</small></div><div class="was"><span data-yearend>$99 a month after Dec 31</span></div></div>
+          <ul><li>Every new business in one town</li><li>Excel or CSV each Monday</li><li>Cancel by replying</li></ul>
+          <a class="btn ghost" data-std="https://buy.stripe.com/8x27sN60C46gaWibFt2wU03" href="https://buy.stripe.com/8x2dRb4Wy8mw6G238X2wU01">Start with one town</a>
         </div>
-        <div class="plan">
-          <h3>Three towns</h3>
-          <div><div class="price"><span data-price="149">$119</span> <small>a month</small></div><div class="was" data-yearend>$149 a month after Dec 31</div></div>
-          <p class="what">Three towns of your choice, sorted by industry.</p>
-          <a class="btn" data-std="https://buy.stripe.com/6oU4gB60CdGQd4q10P2wU02" href="https://buy.stripe.com/eVq3cx88KgT23tQeRF2wU00">Start with three towns</a>
+        <div class="pane plan pick">
+          <div class="top"><h3>Three towns</h3><span class="badge">Recommended</span></div>
+          <div><div class="price"><span data-price="149">$119</span> <small>/ month</small></div><div class="was"><span data-yearend>$149 a month after Dec 31</span></div></div>
+          <ul><li>Three towns of your choice</li><li>Sorted by industry</li><li>Excel or CSV each Monday</li><li>Cancel by replying</li></ul>
+          <a class="btn aqua" data-std="https://buy.stripe.com/6oU4gB60CdGQd4q10P2wU02" href="https://buy.stripe.com/eVq3cx88KgT23tQeRF2wU00">Start with three towns</a>
         </div>
-        <div class="plan">
-          <h3>Whole county</h3>
-          <div><div class="price">$249 <small>a month</small></div><div class="was" data-yearend>No year-end rate on this plan</div></div>
-          <p class="what">Every town in one county, sorted by industry.</p>
-          <a class="btn plain" href="https://buy.stripe.com/dRm14p2Oq32c0hEeRF2wU04">Start with a county</a>
+        <div class="pane plan">
+          <div class="top"><h3>Whole county</h3></div>
+          <div><div class="price">$249 <small>/ month</small></div><div class="was"><span data-yearend>No year-end rate on this plan</span></div></div>
+          <ul><li>Every town in one county</li><li>Sorted by industry</li><li>Cancel by replying</li></ul>
+          <a class="btn ghost" href="https://buy.stripe.com/dRm14p2Oq32c0hEeRF2wU04">Start with a county</a>
         </div>
-      </div>
-      <p class="small">Not sure yet? <a href="#contact">Ask for last week's list for your town</a> first. It's free.</p>
-    </div>
-  </section>
-
-  <section id="rules">
-    <div class="wrap two">
-      <h2>What I will and won't do</h2>
-      <ul class="plain measure">
-        <li>Every row comes from the state's public registry. Nothing is bought or scraped from private sources.</li>
-        <li>I don't email the businesses on the list myself. The list goes only to you and other subscribers.</li>
-        <li>You are responsible for following email law, including CAN-SPAM, when you contact anyone on it. Each list says so.</li>
-        <li>The registry has gaps. Some filings have no email, and some industry codes are wrong. I flag what I can see and don't fill in guesses.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="next">
-    <div class="wrap two">
-      <h2>What I'm building next</h2>
-      <div class="stack measure">
-        <p>The list is the first piece. The larger idea is a "first 90 days" service for brand-new local businesses, run mostly by AI: the set-up jobs a new owner faces in the first three months, handled in one place.</p>
-        <p>That service is not for sale yet. If you work with new businesses and have a view on what they need most, I'd like to hear it.</p>
       </div>
     </div>
   </section>
 
   <section id="questions">
-    <div class="wrap two">
-      <h2>Questions</h2>
+    <div class="wrap faq">
+      <div class="head">
+        <p class="tag">Questions</p>
+        <h2>Asked before <em>signing up.</em></h2>
+      </div>
       <div>
-        <details><summary>Which towns can I pick?</summary><p>Any town in Connecticut. The registry covers the whole state.</p></details>
+        <details><summary>Where does the data come from?</summary><p>The Connecticut Business Registry on data.ct.gov, a public record. Nothing is bought or scraped from private sources. Some filings have no email, and gaps are never filled in by guessing.</p></details>
         <details><summary>How fresh is the list?</summary><p>The state updates its data about weekly. Each Monday's list covers the registrations published since the last one.</p></details>
-        <details><summary>Can't I pull this myself?</summary><p>Yes. The data is free at data.ct.gov. What you pay for is having it pulled, filtered to your towns and industries, checked and delivered every week without thinking about it.</p></details>
-        <details><summary>How do I cancel?</summary><p>Reply to any list email and say so. Billing stops at the end of the month you've paid for.</p></details>
+        <details><summary>Can't I pull this myself?</summary><p>Yes, the data is free. You pay to have it pulled, filtered to your towns, checked and delivered every week.</p></details>
+        <details><summary>Can I email the businesses on the list?</summary><p>That is up to you, and you are responsible for following email law, including CAN-SPAM. Bellamere does not contact them.</p></details>
+        <details><summary>How do I cancel?</summary><p>Reply to any list email. Billing stops at the end of the month you've paid for.</p></details>
+        <details><summary>What is Bellamere?</summary><p>An AI-run back office for new small businesses. Software and AI do most of the work, and a person answers your email. The weekly list is the first service. Launch help for founders is next and has no posted price yet.</p></details>
       </div>
     </div>
   </section>
 
-  <section id="about">
-    <div class="wrap two">
-      <h2>About</h2>
-      <div class="stack measure">
-        <p>I'm Raana Thacker, a student at Yale in New Haven. I started this after noticing that the state gives away the data local firms pay national list sellers for, and that nobody was packaging it town by town.</p>
-        <p>It's a new and small operation. You'll be writing to me directly.</p>
-        <div id="contact" class="stack">
-          <h3>Get in touch</h3>
-          <p>Email <a id="mail" href="mailto:raana.thacker@yale.edu">raana.thacker@yale.edu</a> with your town and the industries you care about, and I'll send last week's list free.</p>
+  <section class="closing" id="contact">
+    <div class="wrap">
+      <div class="pane">
+        <h2>Try last week's list, <em>free.</em></h2>
+        <p>Email your town and industries to <a class="mail" id="mail" href="mailto:raana.thacker@yale.edu">raana.thacker@yale.edu</a></p>
+        <div class="actions">
+          <a class="btn" href="mailto:raana.thacker@yale.edu?subject=Last%20week's%20list">Email for a free list</a>
+          <a class="btn ghost" href="#pricing">See pricing</a>
         </div>
+        <p class="about">Bellamere is new and small. It is run by Raana Thacker, a student in New Haven, and you'll be writing to her directly.</p>
       </div>
     </div>
   </section>
@@ -294,14 +389,17 @@ footer .wrap { display: flex; flex-direction: column; gap: 8px; }
 
 <footer>
   <div class="wrap">
-    <span>Otto, Your Lead Assistant. Raana Thacker, New Haven, Connecticut.</span>
-    <span>Not affiliated with the State of Connecticut or Yale University. Data from the Connecticut Business Registry, a public record.</span>
+    <a class="brand" href="#top" aria-label="Bellamere, back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#57e0c8" stroke-width="1.6"><circle cx="16" cy="16" r="14" opacity=".3"/><circle cx="16" cy="16" r="9" opacity=".6"/><circle cx="16" cy="16" r="4.5"/></g><circle cx="16" cy="16" r="1.8" fill="#57e0c8"/></svg>
+      Bellamere
+    </a>
+    <span class="legal">© 2026 Bellamere. Raana Thacker, New Haven, Connecticut. Not affiliated with the State of Connecticut or Yale University. Data from the Connecticut Business Registry, a public record.</span>
   </div>
 </footer>
 
 <script>
 var ROWS = [{"g": "Contractors and trades", "n": "RIVERA RESTORATION LLC", "d": "2026-11-22", "i": "Multifamily Housing Construction", "x": ""}, {"g": "Contractors and trades", "n": "J&T General Contractor LLC", "d": "2026-11-23", "i": "Site Preparation Contractors", "x": ""}, {"g": "Contractors and trades", "n": "carroll flooring LLC", "d": "2026-11-23", "i": "Flooring Contractors", "x": ""}, {"g": "Contractors and trades", "n": "LBF CONSTRUCTION LLC", "d": "2026-11-23", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "Tello's Remodeling LLC", "d": "2026-11-24", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "ML Construction and Finishing LLC", "d": "2026-11-24", "i": "Finish Carpentry Contractors", "x": ""}, {"g": "Contractors and trades", "n": "CLOE HOME IMPROVEMENT LLC", "d": "2026-11-25", "i": "Drywall and Insulation Contractors", "x": ""}, {"g": "Contractors and trades", "n": "Black Stripe Home Improvements LLC", "d": "2026-11-25", "i": "Finish Carpentry Contractors", "x": ""}, {"g": "Contractors and trades", "n": "LT MASTER CONSTRUCTION LLC", "d": "2026-11-30", "i": "Roofing Contractors", "x": ""}, {"g": "Contractors and trades", "n": "Omar Construction LLC", "d": "2026-11-30", "i": "Construction", "x": "industry code on filing looks mistaken"}, {"g": "Contractors and trades", "n": "Omar's roofing & construction LLC", "d": "2026-11-30", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "CRONOX LLC", "d": "2026-11-30", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "BLUE HAMMER CONSTRUCTION LLC", "d": "2026-12-01", "i": "Residential Remodelers", "x": ""}, {"g": "Contractors and trades", "n": "ATECH PRESERVATION L.L.C.", "d": "2026-11-29", "i": "Property preservation", "x": "filed as management consulting"}, {"g": "Other", "n": "Eko Siteworks LLC", "d": "2026-11-22", "i": "Custom Computer Programming", "x": ""}, {"g": "Other", "n": "Equinox Design & Drafting LLC", "d": "2026-11-23", "i": "Interior Design Services", "x": ""}, {"g": "Other", "n": "Know tha Ledge LLC", "d": "2026-11-23", "i": "Miscellaneous Retail", "x": ""}, {"g": "Other", "n": "Talented tiny tots LLC", "d": "2026-11-23", "i": "Schools and Instruction", "x": ""}, {"g": "Other", "n": "CENTRITERRA LLC", "d": "2026-11-23", "i": "Furniture Retailers", "x": ""}, {"g": "Other", "n": "Curalyth LLC", "d": "2026-11-23", "i": "Software Publishers", "x": ""}, {"g": "Other", "n": "space 593 LLC", "d": "2026-11-23", "i": "General Merchandise Retail", "x": ""}, {"g": "Other", "n": "EFFICAX PROPERTY MANAGEMENT INC", "d": "2026-11-24", "i": "Residential Property Managers", "x": ""}, {"g": "Other", "n": "Restored Massage and Wellness LLC", "d": "2026-11-24", "i": "Health Practitioners", "x": ""}, {"g": "Other", "n": "459MEADOWSTREET LLC", "d": "2026-11-24", "i": "Lessors of Nonresidential Buildings", "x": ""}, {"g": "Other", "n": "365 MS II, LLC", "d": "2026-11-24", "i": "Real Estate", "x": ""}, {"g": "Other", "n": "DOOR TO DRAWER KITCHENS LLC", "d": "2026-11-25", "i": "Home Furnishings Retail", "x": ""}, {"g": "Other", "n": "7 TURN LLC", "d": "2026-11-25", "i": "Local Freight Trucking", "x": ""}, {"g": "Other", "n": "New England Transportation LLC", "d": "2026-11-25", "i": "Local Freight Trucking", "x": ""}, {"g": "Other", "n": "Three Hundred Thirty-seven Congress WB LLC", "d": "2026-11-27", "i": "Lessors of Residential Buildings", "x": ""}, {"g": "Other", "n": "Gioventura & co LLC", "d": "2026-11-27", "i": "Passenger Car Rental", "x": ""}, {"g": "Other", "n": "Dispreily Transportation LLC", "d": "2026-11-27", "i": "Specialized Freight Trucking", "x": ""}, {"g": "Other", "n": "Bunker Hill Family Home Daycare LLC", "d": "2026-11-28", "i": "Child Care Services", "x": ""}, {"g": "Other", "n": "The Vicuna Cellar, LLC", "d": "2026-11-28", "i": "Clothing Retailers", "x": ""}, {"g": "Other", "n": "117 Golden Hill Street LLC", "d": "2026-11-28", "i": "Lessors of Residential Buildings", "x": ""}, {"g": "Other", "n": "337 Congress WB LLC", "d": "2026-11-30", "i": "Lessors of Residential Buildings", "x": ""}, {"g": "Other", "n": "Eternal Elegance Planner L.L.C.", "d": "2026-11-30", "i": "Event Planning", "x": ""}, {"g": "Other", "n": "EMPRESAS MBP, LLC", "d": "2026-11-30", "i": "Food Service Contractors", "x": ""}, {"g": "Other", "n": "FDMD Burgos LLC", "d": "2026-12-01", "i": "Marketing Consulting", "x": ""}, {"g": "Other", "n": "Pickup Answering LLC", "d": "2026-12-01", "i": "Telephone Answering Services", "x": ""}, {"g": "Other", "n": "Weekflo LLC", "d": "2026-12-01", "i": "Software Publishers", "x": ""}];
-var PREVIEW = 12, showAll = false, group = "";
+var PREVIEW = 7, showAll = false, group = "";
 var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmt(d) { var p = d.split("-"); return MONTHS[+p[1] - 1] + " " + (+p[2]); }
 function cell(tr, text, cls) { var td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }
@@ -346,6 +444,73 @@ if (Date.now() >= Date.parse("2027-01-01T00:00:00-05:00")) {
   document.querySelectorAll("[data-price]").forEach(function (e) { e.textContent = "$" + e.dataset.price; });
   document.querySelectorAll("[data-std]").forEach(function (e) { e.href = e.dataset.std; });
 }
+</script>
+<script>
+/* Filings per day, counted from the sample rows. */
+(function () {
+  var days = ["2026-11-22","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01"];
+  var counts = days.map(function (d) { return ROWS.filter(function (r) { return r.d === d; }).length; });
+  var max = Math.max.apply(null, counts);
+  var chart = document.getElementById("chart"), x = document.getElementById("chart-x");
+  days.forEach(function (d, i) {
+    var col = document.createElement("div");
+    var n = document.createElement("span"); n.textContent = counts[i];
+    var bar = document.createElement("i"); bar.style.height = Math.round(counts[i] / max * 110) + "px";
+    col.appendChild(n); col.appendChild(bar); chart.appendChild(col);
+    var l = document.createElement("span"); l.textContent = fmt(d).replace("Nov ", "").replace("Dec ", "D"); x.appendChild(l);
+  });
+  x.firstChild.textContent = "N22"; x.lastChild.textContent = "D1";
+  document.getElementById("total").textContent = ROWS.length;
+})();
+
+/* Sonar scope: one dot per sample row. */
+(function () {
+  var c = document.getElementById("sonar"), ctx = c.getContext("2d");
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  /* three labelled dots sit under their HTML labels; the rest are scattered */
+  var dots = [{ x: .68, y: .27 }, { x: .24, y: .60 }, { x: .56, y: .79 }];
+  for (var i = dots.length; i < ROWS.length; i++) {
+    var a = rnd() * Math.PI * 2, r = .1 + Math.sqrt(rnd()) * .36;
+    dots.push({ x: .5 + Math.cos(a) * r, y: .5 + Math.sin(a) * r });
+  }
+  dots.forEach(function (d) { d.a = Math.atan2(d.y - .5, d.x - .5); });
+  var S = 0;
+  function size() { var dpr = Math.min(window.devicePixelRatio || 1, 2); S = c.clientWidth; c.width = c.height = Math.round(S * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function draw(t) {
+    var m = S / 2, R = S * .48, sweep = still ? -0.9 : (t / 5200 * Math.PI * 2) % (Math.PI * 2);
+    ctx.clearRect(0, 0, S, S);
+    var g = ctx.createRadialGradient(m, m, 0, m, m, R);
+    g.addColorStop(0, "rgba(87,224,200,.10)"); g.addColorStop(1, "rgba(87,224,200,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m, m, R, 0, 7); ctx.fill();
+    if (ctx.createConicGradient) {
+      var cg = ctx.createConicGradient(sweep, m, m);
+      cg.addColorStop(0, "rgba(87,224,200,0)"); cg.addColorStop(.78, "rgba(87,224,200,0)"); cg.addColorStop(1, "rgba(87,224,200,.30)");
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.moveTo(m, m); ctx.arc(m, m, R, 0, 7); ctx.fill();
+    }
+    ctx.lineWidth = 1;
+    for (var k = 1; k <= 4; k++) { ctx.strokeStyle = "rgba(190,230,240," + (k === 4 ? .28 : .13) + ")"; ctx.beginPath(); ctx.arc(m, m, R * k / 4, 0, 7); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(190,230,240,.09)";
+    ctx.beginPath(); ctx.moveTo(m - R, m); ctx.lineTo(m + R, m); ctx.moveTo(m, m - R); ctx.lineTo(m, m + R); ctx.stroke();
+    for (var j = 0; j < 72; j++) { var ta = j / 72 * Math.PI * 2, r1 = R * (j % 6 === 0 ? .955 : .975);
+      ctx.strokeStyle = "rgba(190,230,240,.3)"; ctx.beginPath(); ctx.moveTo(m + Math.cos(ta) * r1, m + Math.sin(ta) * r1); ctx.lineTo(m + Math.cos(ta) * R, m + Math.sin(ta) * R); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(87,224,200,.85)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(m, m); ctx.lineTo(m + Math.cos(sweep) * R, m + Math.sin(sweep) * R); ctx.stroke();
+    dots.forEach(function (d, i) {
+      var diff = (sweep - d.a) % (Math.PI * 2); if (diff < 0) diff += Math.PI * 2;
+      var glow = still ? .5 : Math.max(0, 1 - diff / 2.4);
+      var x = d.x * S, y = d.y * S, big = i < 3;
+      ctx.fillStyle = "rgba(87,224,200," + (.14 * glow + (big ? .12 : .04)) + ")";
+      ctx.beginPath(); ctx.arc(x, y, (big ? 13 : 8) + glow * 5, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(" + (big ? "234,245,243," : "87,224,200,") + (.55 + .45 * glow) + ")";
+      ctx.beginPath(); ctx.arc(x, y, big ? 4 : 2.6, 0, 7); ctx.fill();
+    });
+    ctx.fillStyle = "#57e0c8"; ctx.beginPath(); ctx.arc(m, m, 3, 0, 7); ctx.fill();
+    if (!still) requestAnimationFrame(draw);
+  }
+  size(); draw(1600);
+  window.addEventListener("resize", function () { size(); if (still) draw(0); });
+})();
 </script>
 </body>
 </html>

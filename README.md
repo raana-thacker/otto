@@ -1,6 +1,3 @@
-# Otto, Your Lead Assistant
+# Bellamere
 
-A weekly list of newly registered Connecticut businesses, filtered by town and industry.
-
-The site is a single static page, `index.html`, served with GitHub Pages.
-The sample rows come from the Connecticut Business Registry, a public record at data.ct.gov.
+The Bellamere website, served by GitHub Pages at https://bellamere.app.
