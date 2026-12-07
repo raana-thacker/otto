@@ -86,6 +86,8 @@ td { padding: 11px 22px; border-top: 1px solid rgba(190, 230, 240, .08); vertica
 td.name { font-weight: 500; }
 td.date { font-family: var(--mono); font-size: 13px; color: var(--mist); white-space: nowrap; }
 td.ind { color: var(--mist); }
+td.mail { white-space: nowrap; }
+.mask { font-family: var(--mono); font-size: 13px; color: var(--mist); letter-spacing: 1px; opacity: .7; }
 td .note { display: block; font-size: 13.5px; color: var(--foam); }
 .sheet-foot { display: flex; flex-wrap: wrap; gap: 4px 24px; justify-content: space-between; align-items: center; padding: 8px 22px 14px; border-top: 1px solid rgba(190, 230, 240, .08); }
 .sheet-foot button { font: 500 15px var(--sans); min-height: 44px; background: none; border: 0; padding: 0; color: var(--aqua); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -98,6 +100,7 @@ td .note { display: block; font-size: 13.5px; color: var(--foam); }
   td.name { display: block; }
   td.date::after { content: "  ·  "; }
   td.ind { font-size: 14px; }
+  td.mail { display: block; margin-top: 2px; }
   .sheet-head, .sheet-foot { padding-left: 18px; padding-right: 18px; }
 }
 
@@ -206,12 +209,12 @@ footer .wrap { display: flex; flex-direction: column; gap: 6px; }
         </div>
       </div>
       <table>
-        <thead><tr><th>Business</th><th>Registered</th><th>Industry</th></tr></thead>
+        <thead><tr><th>Business</th><th>Registered</th><th>Industry</th><th>Email on filing</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <div class="sheet-foot">
         <button type="button" id="more"></button>
-        <span class="small">These are real filings from <a href="https://data.ct.gov">data.ct.gov</a>. The list you receive also has each mailing address, and the email on the filing when one was given.</span>
+        <span class="small">These are real filings from <a href="https://data.ct.gov">data.ct.gov</a>. Emails are hidden on this page. The list you receive shows them when the filer gave one, along with each mailing address.</span>
       </div>
     </div>
   </div>
@@ -353,6 +356,7 @@ function render() {
     cell(tr, fmt(r.d), "date");
     var ind = cell(tr, r.i || "Not given on filing", "ind");
     if (r.x) { var n = document.createElement("span"); n.className = "note"; n.textContent = "Note: " + r.x + "."; ind.appendChild(n); }
+    var em = cell(tr, "", "mail"); var mk = document.createElement("span"); mk.className = "mask"; mk.textContent = "\u2022\u2022\u2022\u2022\u2022\u2022@\u2022\u2022\u2022\u2022\u2022\u2022"; mk.setAttribute("aria-label", "hidden on this page"); em.appendChild(mk);
     body.appendChild(tr);
   });
   document.getElementById("count").textContent = list.length + " new businesses.";
